@@ -1,10 +1,12 @@
 services:
   - type: web
-    name: hmi-vmc-operator
-    env: node
+    name: hmi-vmc-operator-api
+    runtime: node
     plan: free
-    buildCommand: npm run postinstall
+    rootDir: server
+    buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /api/scenario
     envVars:
       - key: PORT
         value: 10000

@@ -10,6 +10,8 @@ import StageReadyReview from './components/StageReadyReview';
 import StageOperation from './components/StageOperation';
 import ControlFooter from './components/ControlFooter';
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+
 export default function App() {
   const [scenario, setScenario] = useState(null);
   const [stage, setStage] = useState(0);
@@ -24,8 +26,8 @@ export default function App() {
       if (retryCount === 0) setLoading(true);
       
       const [scenRes, stateRes] = await Promise.all([
-        fetch('/api/scenario'),
-        fetch('/api/state')
+        fetch(`${API_BASE}/api/scenario`),
+        fetch(`${API_BASE}/api/state`)
       ]);
 
       if (!scenRes.ok || !stateRes.ok) {
@@ -65,7 +67,7 @@ export default function App() {
     // Optimistic UI update
     setItems(prev => prev.map(item => item.id === id ? { ...item, confirmed: !item.confirmed } : item));
     try {
-      const res = await fetch('/api/confirm', { 
+      const res = await fetch(`${API_BASE}/api/confirm`, { 
         method: 'POST', 
         headers: { 'Content-Type': 'application/json' }, 
         body: JSON.stringify({ id }) 
@@ -85,7 +87,7 @@ export default function App() {
     setStage(nextS);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
-      const res = await fetch('/api/next', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+      const res = await fetch(`${API_BASE}/api/next`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
       const data = await res.json();
       if (data.success) {
         setStage(data.newStage);
@@ -102,7 +104,7 @@ export default function App() {
     setOperationStatus('RUNNING');
     setStage(5);
     try {
-      const res = await fetch('/api/operation/start', { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/operation/start`, { method: 'POST' });
       const data = await res.json();
       if (data.success) { 
         setOperationStatus('RUNNING'); 
@@ -118,7 +120,7 @@ export default function App() {
   const handleStopOperation = async () => {
     setOperationStatus('STOPPED');
     try {
-      const res = await fetch('/api/operation/stop', { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/operation/stop`, { method: 'POST' });
       const data = await res.json();
       if (data.success) { 
         setOperationStatus('STOPPED'); 
@@ -134,7 +136,7 @@ export default function App() {
     setOperationStatus('READY');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
-      const res = await fetch('/api/reset', { method: 'POST' });
+      const res = await fetch(`${API_BASE}/api/reset`, { method: 'POST' });
       const data = await res.json();
       if (data.success) { 
         fetchData(); 
